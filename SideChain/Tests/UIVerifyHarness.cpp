@@ -1205,6 +1205,12 @@ int main()
                "a rejected key is reported as NOT ACCEPTED");
         check (! infoTextContains (info, "LICENCE ACTIVE"),
                "...and is never shown as ACTIVE");
+        // ...and always tells a music-prod.com / Christmas calendar owner that
+        // their licence has no key: they sign in instead.
+        check (infoTextContains (info, "Got PumpCurve from music-prod.com or the Christmas calendar? It doesn't use a key"),
+               "a rejected key points music-prod.com and calendar owners to signing in");
+        check (infoTextContains (info, "sign in under MUSIC-PROD+ ACCOUNT"),
+               "...naming the section where they sign in");
 
         // ---- UPDATES section (Plugin Versions) ---------------------------
         // The installed version is the version COMPILED INTO this build; the
@@ -1824,6 +1830,17 @@ int main()
                        + juce::String (mentions).toStdString() + " mention(s))");
         }
         infoLayoutOk ("licence device limit");
+
+        // A rejected key: the sign-in hint for music-prod.com / calendar owners
+        // must fit the three-line licence status, never clipped.
+        authMock->licenseStatus = sid::auth::LicenseResponse::Status::invalid;
+        authMock->licenseActive = false;
+        auth.activateLicenseForTesting ("PC-D7EY");
+        page.refresh();
+        check (infoTextContains (page, "LICENCE KEY NOT ACCEPTED")
+                   && infoTextContains (page, "It doesn't use a key: sign in under MUSIC-PROD+ ACCOUNT"),
+               "rejected key: NOT ACCEPTED plus the sign-in route for music-prod.com and calendar owners");
+        infoLayoutOk ("licence key not accepted");
 
         // Demo expired + offline licence server.
         uiFakeNow += (sid::license::kDemoSessionSeconds + 1.0) * 1000.0;

@@ -380,8 +380,17 @@ void InfoPageComponent::refresh()
             licenceTone = Tone::good;
             break;
         case LS::invalid:
+            // A licence from music-prod.com or the Christmas calendar belongs to
+            // the ACCOUNT and has no key anybody was given: the "PC-XXXX" next to
+            // it on the profile page is an identifier, and customers typed it in
+            // here. So the rejection always names the route that works for them.
+            // The server's format detail ("Check the groups...") is replaced by
+            // this fixed text so the whole message fits the three-line status.
             verdict = "LICENCE KEY NOT ACCEPTED.";
-            explanation = "Check the key and try again.";
+            explanation = "Check the key and try again. Got PumpCurve from music-prod.com or the "
+                          "Christmas calendar? It doesn't use a key: sign in under MUSIC-PROD+ "
+                          "ACCOUNT with that account instead.";
+            useManagerMessage = false;
             licenceTone = Tone::bad;
             break;
         case LS::deviceLimit:
